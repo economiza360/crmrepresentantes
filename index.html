@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Sistema de Vendas</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- CABEÇALHO -->
+  <header class="topbar">
+    <h2>🚀 EZ360 Vendas</h2>
+    <div class="user-info">
+      <span id="nomeUsuario">Carregando...</span>
+      <button id="btnSair">Sair</button>
+    </div>
+  </header>
+
+  <!-- BOTÕES DE AÇÃO -->
+  <div class="acoes-topo">
+    <button id="btnNovoLead">+ Novo Lead</button>
+    <a href="relatorios.html" class="link-relatorios">📊 Relatórios</a>
+  </div>
+
+  <!-- QUADRO KANBAN -->
+  <div class="kanban-board" id="kanbanBoard">
+
+    <div class="coluna" data-status="novo-lead">
+      <h3>📋 Novo Lead</h3>
+      <div class="cards" id="col-novo-lead"></div>
+    </div>
+
+    <div class="coluna" data-status="reuniao-agendada">
+      <h3>📅 Reunião Agendada</h3>
+      <div class="cards" id="col-reuniao-agendada"></div>
+    </div>
+
+    <div class="coluna" data-status="no-show">
+      <h3>🚫 No-show</h3>
+      <div class="cards" id="col-no-show"></div>
+    </div>
+
+    <div class="coluna" data-status="reuniao-realizada">
+      <h3>✅ Reunião Realizada</h3>
+      <div class="cards" id="col-reuniao-realizada"></div>
+    </div>
+
+    <div class="coluna" data-status="em-negociacao">
+      <h3>💬 Em Negociação</h3>
+      <div class="cards" id="col-em-negociacao"></div>
+    </div>
+
+    <div class="coluna" data-status="contrato-assinado">
+      <h3>✍️ Contrato Assinado</h3>
+      <div class="cards" id="col-contrato-assinado"></div>
+    </div>
+
+    <div class="coluna" data-status="contrato-ganho">
+      <h3>🏆 Contrato Ganho</h3>
+      <div class="cards" id="col-contrato-ganho"></div>
+    </div>
+
+    <div class="coluna" data-status="suporte">
+      <h3>🛠️ Suporte</h3>
+      <div class="cards" id="col-suporte"></div>
+    </div>
+
+    <div class="coluna" data-status="distribuido">
+      <h3>📦 Distribuído</h3>
+      <div class="cards" id="col-distribuido"></div>
+    </div>
+
+    <div class="coluna" data-status="perdido">
+      <h3>❌ Perdido</h3>
+      <div class="cards" id="col-perdido"></div>
+    </div>
+
+  </div>
+
+  <!-- MODAL NOVO LEAD -->
+  <div id="modalNovoLead" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <h3>Novo Lead</h3>
+      <form id="formNovoLead">
+        <label>Nome do contato</label>
+        <input type="text" id="leadNome" required>
+
+        <label>Empresa</label>
+        <input type="text" id="leadEmpresa" required>
+
+        <label>Telefone</label>
+        <input type="text" id="leadTelefone" required>
+
+        <label>E-mail</label>
+        <input type="email" id="leadEmail">
+
+        <label>CNPJ</label>
+        <input type="text" id="leadCnpj">
+
+        <label>Origem</label>
+        <select id="leadOrigem">
+          <option value="indicacao">Indicação</option>
+          <option value="site">Site</option>
+          <option value="redes-sociais">Redes Sociais</option>
+          <option value="outro">Outro</option>
+        </select>
+
+        <label>Serviço/Produto de interesse</label>
+        <input type="text" id="leadServico">
+
+        <div class="modal-botoes">
+          <button type="button" id="btnCancelarLead">Cancelar</button>
+          <button type="submit">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETALHES DO LEAD -->
+  <div id="modalDetalhes" class="modal-overlay" style="display:none;">
+    <div class="modal-box modal-detalhes">
+      <h3 id="detNomeTitulo">Detalhes do Lead</h3>
+
+      <div class="detalhes-info">
+        <p><strong>Empresa:</strong> <span id="detEmpresa"></span></p>
+        <p><strong>Telefone:</strong> <span id="detTelefone"></span></p>
+        <p><strong>E-mail:</strong> <span id="detEmail"></span></p>
+        <p><strong>CNPJ:</strong> <span id="detCnpj"></span></p>
+        <p><strong>Origem:</strong> <span id="detOrigem"></span></p>
+        <p><strong>Serviço/Produto:</strong> <span id="detServico"></span></p>
+        <p><strong>Responsável:</strong> <span id="detResponsavel"></span></p>
+        <p><strong>Status atual:</strong> <span id="detStatus"></span></p>
+      </div>
+
+      <!-- AGENDAMENTO -->
+      <div id="blocoAgendamento" class="bloco-secao">
+        <h4>📅 Agendamento</h4>
+        <label>Data e Hora</label>
+        <input type="datetime-local" id="agData">
+        <label>Nome do contato na reunião</label>
+        <input type="text" id="agContato">
+        <label>Status da reunião</label>
+        <select id="agStatusReuniao">
+          <option value="agendada">Agendada</option>
+          <option value="confirmada">Confirmada</option>
+          <option value="realizada">Realizada</option>
+        </select>
+        <button type="button" id="btnSalvarAgendamento">Salvar Agendamento</button>
+      </div>
+
+      <!-- REAGENDAR (NO-SHOW) -->
+      <div id="blocoReagendar" class="bloco-secao">
+        <h4>🔁 Reagendar (No-show)</h4>
+        <p>Este lead está como No-show. Reagende abaixo:</p>
+        <label>Nova Data e Hora</label>
+        <input type="datetime-local" id="reagData">
+        <button type="button" id="btnReagendar">Reagendar e voltar ao pipeline</button>
+      </div>
+
+      <!-- VENDA -->
+      <div id="blocoVenda" class="bloco-secao">
+        <h4>💰 Venda</h4>
+        <label>Valor (R$)</label>
+        <input type="number" id="vendaValor" step="0.01">
+        <label>Produto/Serviço</label>
+        <input type="text" id="vendaProduto">
+        <label>Data de Fechamento</label>
+        <input type="date" id="vendaData">
+        <label>Forma de Pagamento</label>
+        <select id="vendaPagamento">
+          <option value="pix">Pix</option>
+          <option value="boleto">Boleto</option>
+          <option value="cartao">Cartão</option>
+          <option value="transferencia">Transferência</option>
+        </select>
+        <button type="button" id="btnSalvarVenda">Salvar Venda</button>
+      </div>
+
+      <!-- ENCAMINHAR BACKOFFICE -->
+      <div id="blocoBackoffice" class="bloco-secao">
+        <h4>📦 Encaminhar para Backoffice</h4>
+        <label>Responsável do Backoffice</label>
+        <select id="backofficeSelect"></select>
+        <button type="button" id="btnEncaminharBackoffice">Encaminhar</button>
+      </div>
+
+      <!-- AÇÕES BACKOFFICE -->
+      <div id="blocoAcoesBackoffice" class="bloco-secao">
+        <h4>🛠️ Ações do Backoffice</h4>
+        <button type="button" id="btnMoverSuporte">Mover para Suporte</button>
+        <button type="button" id="btnMoverDistribuido">Mover para Distribuído</button>
+      </div>
+
+      <div class="modal-botoes">
+        <button type="button" id="btnMarcarPerdido" class="btn-perigo">Marcar como Perdido</button>
+        <button type="button" id="btnFecharDetalhes">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+  background: #f0f2f5;
+}
+
+/* ===== LOGIN ===== */
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+}
+
+.login-box {
+  background: white;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  width: 350px;
+  text-align: center;
+}
+
+.login-box h1 { color: #1e3c72; margin-bottom: 5px; font-size: 24px; }
+.login-box p { color: #666; margin-bottom: 25px; font-size: 14px; }
+.login-box label { display: block; text-align: left; font-size: 13px; color: #333; margin-bottom: 5px; margin-top: 15px; }
+.login-box input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+.login-box button { width: 100%; margin-top: 25px; padding: 12px; background: #1e3c72; color: white; border: none; border-radius: 6px; font-size: 15px; cursor: pointer; }
+.login-box button:hover { background: #2a5298; }
+.erro { color: red; font-size: 13px; margin-top: 15px; }
+
+/* ===== TOPBAR ===== */
+.topbar {
+  background: #1e3c72;
+  color: white;
+  padding: 15px 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.topbar h2 { font-size: 18px; }
+.user-info { display: flex; align-items: center; gap: 15px; font-size: 14px; }
+.user-info button { background: #e74c3c; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+.user-info button:hover { background: #c0392b; }
+
+/* ===== AÇÕES TOPO ===== */
+.acoes-topo { padding: 15px 25px; display: flex; gap: 15px; align-items: center; }
+.acoes-topo button { background: #27ae60; color: white; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.acoes-topo button:hover { background: #219150; }
+.link-relatorios { background: #34495e; color: white; padding: 10px 18px; border-radius: 6px; text-decoration: none; font-size: 14px; }
+.link-relatorios:hover { background: #2c3e50; }
+
+/* ===== KANBAN ===== */
+.kanban-board { display: flex; gap: 15px; padding: 0 25px 25px; overflow-x: auto; }
+.coluna { background: #e9ecef; border-radius: 10px; min-width: 260px; max-width: 260px; padding: 12px; flex-shrink: 0; }
+.coluna h3 { font-size: 14px; margin-bottom: 12px; color: #333; text-align: center; }
+.cards { min-height: 100px; display: flex; flex-direction: column; gap: 10px; }
+
+.card-lead { background: white; border-radius: 8px; padding: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: grab; border-left: 4px solid #1e3c72; }
+.card-lead:active { cursor: grabbing; }
+.card-lead h4 { font-size: 14px; margin-bottom: 5px; color: #1e3c72; }
+.card-lead p { font-size: 12px; color: #666; margin-bottom: 3px; }
+.card-lead .responsavel { font-size: 11px; color: #999; margin-top: 8px; font-style: italic; }
+
+/* ===== MODAL ===== */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+.modal-box { background: white; border-radius: 10px; padding: 30px; width: 400px; max-height: 85vh; overflow-y: auto; }
+.modal-detalhes { width: 450px; }
+.modal-box h3 { color: #1e3c72; margin-bottom: 20px; }
+.modal-box h4 { color: #1e3c72; margin-bottom: 10px; font-size: 15px; }
+.modal-box label { display: block; font-size: 13px; color: #333; margin-bottom: 5px; margin-top: 12px; }
+.modal-box input, .modal-box select { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+
+.modal-botoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px; }
+.modal-botoes button { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.modal-botoes button[type="submit"] { background: #27ae60; color: white; }
+.modal-botoes button[type="button"] { background: #ccc; color: #333; }
+.btn-perigo { background: #e74c3c !important; color: white !important; }
+
+.detalhes-info p { font-size: 13px; margin-bottom: 6px; color: #333; }
+
+.bloco-secao { display: none; margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee; }
+.bloco-secao.ativo { display: block; }
+.bloco-secao button { margin-top: 12px; padding: 9px 15px; border: none; border-radius: 6px; background: #1e3c72; color: white; cursor: pointer; font-size: 13px; margin-right: 8px; }
+.bloco-secao button:hover { background: #2a5298; }
+
+/* ===== RELATÓRIOS ===== */
+.relatorios-container { padding: 25px; }
+.relatorios-container h2 { color: #1e3c72; margin-bottom: 20px; }
+.cards-resumo { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; }
+.card-resumo { background: white; border-radius: 10px; padding: 20px; min-width: 180px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center; }
+.card-resumo h3 { font-size: 28px; color: #1e3c72; }
+.card-resumo p { font-size: 13px; color: #666; margin-top: 5px; }
+.graficos-container { display: flex; gap: 25px; flex-wrap: wrap; }
+.grafico-box { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex: 1; min-width: 320px; max-width: 480px; }
+.btn-voltar { display: inline-block; margin-bottom: 15px; background: #1e3c72; color: white; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-size: 14px; }
+// app.js - PARTE 1
+
+import { auth, db } from "./firebase-config.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { ref, push, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// ⚠️ E-mails da DIREÇÃO (veem tudo)
+const ADMIN_EMAILS = ["economiza360@gmail.com", "geovanijordaomacedo@gmail.com"];
+
+// ⚠️ E-mails do BACKOFFICE (edite quando tiver a equipe)
+const BACKOFFICE_EMAILS = ["economiza360@gmail.com", "geovanijordaomacedo@gmail.com"];
+
+let usuarioAtual = null;
+let ehAdmin = false;
+let leadsCache = {};
+let idAtualDetalhes = null;
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.href = "index.html";
+  } else {
+    usuarioAtual = user;
+    ehAdmin = ADMIN_EMAILS.includes(user.email);
+    document.getElementById("nomeUsuario").textContent = user.email;
+    carregarLeads();
+  }
+});
+
+document.getElementById("btnSair").addEventListener("click", () => {
+  signOut(auth).then(() => window.location.href = "index.html");
+});
+
+// ===== MODAL NOVO LEAD =====
+const modalNovoLead = document.getElementById("modalNovoLead");
+const btnNovoLead = document.getElementById("btnNovoLead");
+const btnCancelarLead = document.getElementById("btnCancelarLead");
+const formNovoLead = document.getElementById("formNovoLead");
+
+btnNovoLead.addEventListener("click", () => modalNovoLead.style.display = "flex");
+btnCancelarLead.addEventListener("click", () => {
+  modalNovoLead.style.display = "none";
+  formNovoLead.reset();
+});
+// app.js - PARTE 2
+
+formNovoLead.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const novoLead = {
+    nome: document.getElementById("leadNome").value,
+    empresa: document.getElementById("leadEmpresa").value,
+    telefone: document.getElementById("leadTelefone").value,
+    email: document.getElementById("leadEmail").value,
+    cnpj: document.getElementById("leadCnpj").value,
+    origem: document.getElementById("leadOrigem").value,
+    servico: document.getElementById("leadServico").value,
+    status: "novo-lead",
+    responsavelEmail: usuarioAtual.email,
+    responsavelNome: usuarioAtual.email.split("@")[0],
+    criadoEm: new Date().toISOString()
+  };
+
+  push(ref(db, "leads"), novoLead)
+    .then(() => {
+      modalNovoLead.style.display = "none";
+      formNovoLead.reset();
+    })
+    .catch((error) => alert("Erro ao salvar lead: " + error.message));
+});
+
+function carregarLeads() {
+  onValue(ref(db, "leads"), (snapshot) => {
+    document.querySelectorAll(".cards").forEach(col => col.innerHTML = "");
+    leadsCache = {};
+
+    const dados = snapshot.val();
+    if (!dados) return;
+
+    Object.entries(dados).forEach(([id, lead]) => {
+      const podeVer = ehAdmin
+        || lead.responsavelEmail === usuarioAtual.email
+        || lead.backofficeEmail === usuarioAtual.email;
+
+      if (!podeVer) return;
+
+      leadsCache[id] = lead;
+      criarCard(id, lead);
+    });
+  });
+}
+
+function criarCard(id, lead) {
+  const coluna = document.getElementById("col-" + lead.status);
+  if (!coluna) return;
+
+  const card = document.createElement("div");
+  card.className = "card-lead";
+  card.draggable = true;
+  card.dataset.id = id;
+
+  card.innerHTML = `
+    <h4>${lead.nome}</h4>
+    <p>🏢 ${lead.empresa}</p>
+    <p>📞 ${lead.telefone}</p>
+    ${lead.servico ? `<p>🛠️ ${lead.servico}</p>` : ""}
+    <div class="responsavel">👤 ${lead.responsavelNome}</div>
+  `;
+
+  card.addEventListener("dragstart", (e) => {
+    e.dataTransfer.setData("text/plain", id);
+  });
+
+  card.addEventListener("click", () => abrirDetalhes(id));
+
+  coluna.appendChild(card);
+}
+
+document.querySelectorAll(".coluna").forEach((coluna) => {
+  coluna.addEventListener("dragover", (e) => e.preventDefault());
+
+  coluna.addEventListener("drop", (e) => {
+    e.preventDefault();
+    const id = e.dataTransfer.getData("text/plain");
+    const novoStatus = coluna.dataset.status;
+
+    if (novoStatus === "perdido") {
+      const motivo = prompt("Motivo da perda:");
+      if (!motivo) return;
+      update(ref(db, "leads/" + id), { status: novoStatus, motivoPerda: motivo });
+      return;
+    }
+
+    update(ref(db, "leads/" + id), { status: novoStatus });
+  });
+});
+// app.js - PARTE 3 - MODAL DE DETALHES
+
+const modalDetalhes = document.getElementById("modalDetalhes");
+const blocoAgendamento = document.getElementById("blocoAgendamento");
+const blocoReagendar = document.getElementById("blocoReagendar");
+const blocoVenda = document.getElementById("blocoVenda");
+const blocoBackoffice = document.getElementById("blocoBackoffice");
+const blocoAcoesBackoffice = document.getElementById("blocoAcoesBackoffice");
+
+function abrirDetalhes(id) {
+  const lead = leadsCache[id];
+  if (!lead) return;
+
+  idAtualDetalhes = id;
+
+  document.getElementById("detNomeTitulo").textContent = lead.nome;
+  document.getElementById("detEmpresa").textContent = lead.empresa || "-";
+  document.getElementById("detTelefone").textContent = lead.telefone || "-";
+  document.getElementById("detEmail").textContent = lead.email || "-";
+  document.getElementById("detCnpj").textContent = lead.cnpj || "-";
+  document.getElementById("detOrigem").textContent = lead.origem || "-";
+  document.getElementById("detServico").textContent = lead.servico || "-";
+  document.getElementById("detResponsavel").textContent = lead.responsavelNome || "-";
+  document.getElementById("detStatus").textContent = lead.status;
+
+  // Preenche agendamento se já existir
+  if (lead.agendamento) {
+    document.getElementById("agData").value = lead.agendamento.data || "";
+    document.getElementById("agContato").value = lead.agendamento.contato || "";
+    document.getElementById("agStatusReuniao").value = lead.agendamento.statusReuniao || "agendada";
+  }
+
+  // Preenche venda se já existir
+  if (lead.venda) {
+    document.getElementById("vendaValor").value = lead.venda.valor || "";
+    document.getElementById("vendaProduto").value = lead.venda.produto || "";
+    document.getElementById("vendaData").value = lead.venda.data || "";
+    document.getElementById("vendaPagamento").value = lead.venda.formaPagamento || "pix";
+  }
+
+  // Monta select de backoffice
+  const select = document.getElementById("backofficeSelect");
+  select.innerHTML = "";
+  BACKOFFICE_EMAILS.forEach(email => {
+    const opt = document.createElement("option");
+    opt.value = email;
+    opt.textContent = email;
+    select.appendChild(opt);
+  });
+
+  // Mostra/esconde blocos de acordo com o status
+  [blocoAgendamento, blocoReagendar, blocoVenda, blocoBackoffice, blocoAcoesBackoffice].forEach(b => b.classList.remove("ativo"));
+
+  if (["novo-lead", "reuniao-agendada"].includes(lead.status)) {
+    blocoAgendamento.classList.add("ativo");
+  }
+
+  if (lead.status === "no-show") {
+    blocoReagendar.classList.add("ativo");
+  }
+
+  if (["contrato-assinado", "contrato-ganho"].includes(lead.status)) {
+    blocoVenda.classList.add("ativo");
+  }
+
+  if (lead.status === "contrato-ganho" && (ehAdmin || lead.responsavelEmail === usuarioAtual.email)) {
+    blocoBackoffice.classList.add("ativo");
+  }
+
+  if (["contrato-ganho", "suporte", "distribuido"].includes(lead.status) && (ehAdmin || BACKOFFICE_EMAILS.includes(usuarioAtual.email))) {
+    blocoAcoesBackoffice.classList.add("ativo");
+  }
+
+  modalDetalhes.style.display = "flex";
+}
+
+document.getElementById("btnFecharDetalhes").addEventListener("click", () => {
+  modalDetalhes.style.display = "none";
+  idAtualDetalhes = null;
+});
+
+// Salvar agendamento
+document.getElementById("btnSalvarAgendamento").addEventListener("click", () => {
+  if (!idAtualDetalhes) return;
+
+  const agendamento = {
+    data: document.getElementById("agData").value,
+    contato: document.getElementById("agContato").value,
+    statusReuniao: document.getElementById("agStatusReuniao").value
+  };
+
+  update(ref(db, "leads/" + idAtualDetalhes), {
+    agendamento,
+    status: "reuniao-agendada"
+  }).then(() => {
+    modalDetalhes.style.display = "none";
+  });
+});
+
+// Reagendar após No-show
+document.getElementById("btnReagendar").addEventListener("click", () => {
+  if (!idAtualDetalhes) return;
+
+  const novaData = document.getElementById("reagData").value;
+  if (!novaData) {
+    alert("Informe a nova data.");
+    return;
+  }
+
+  update(ref(db, "leads/" + idAtualDetalhes), {
+    "agendamento/data": novaData,
+    status: "reuniao-agendada"
+  }).then(() => {
+    modalDetalhes.style.display = "none";
+  });
+});
+
+// Salvar venda
+document.getElementById("btnSalvarVenda").addEventListener("click", () => {
+  if (!idAtualDetalhes) return;
+
+  const venda = {
+    valor: document.getElementById("vendaValor").value,
+    produto: document.getElementById("vendaProduto").value,
+    data: document.getElementById("vendaData").value,
+    formaPagamento: document.getElementById("vendaPagamento").value
+  };
+
+  update(ref(db, "leads/" + idAtualDetalhes), { venda }).then(() => {
+    modalDetalhes.style.display = "none";
+  });
+});
+
+// Encaminhar para Backoffice
+document.getElementById("btnEncaminharBackoffice").addEventListener("click", () => {
+  if (!idAtualDetalhes) return;
+
+  const backofficeEmail = document.getElementById("backofficeSelect").value;
+
+  update(ref(db, "leads/" + idAtualDetalhes), {
+    backofficeEmail,
+    backofficeNome: backofficeEmail.split("@")[0],
+    status: "contrato-ganho"
+  }).then(() => {
+    modalDetalhes.style.display = "none";
+  });
+});
+
+// Backoffice move para Suporte
+document.getElementById("btnMoverSuporte").addEventListener("click", () => {
+  if (!idAtualDetalhes) return;
+  update(ref(db, "leads/" + idAtualDetalhes), { status: "suporte" }).then(() => {
+    modalDetalhes.style.display = "none";
+  });
+});
+
+// Backoffice move para Distribuído
+document.getElementById("btnMoverDistribuido").addEventListener("click", () => {
+  if (!idAtualDetalhes) return;
+  update(ref(db, "leads/" + idAtualDetalhes), { status: "distribuido" }).then(() => {
+    modalDetalhes.style.display = "none";
+  });
+});
+
+// Marcar como Perdido (pelo modal)
+document.getElementById("btnMarcarPerdido").addEventListener("click", () => {
+  if (!idAtualDetalhes) return;
+
+  const motivo = prompt("Motivo da perda:");
+  if (!motivo) return;
+
+  update(ref(db, "leads/" + idAtualDetalhes), {
+    status: "perdido",
+    motivoPerda: motivo
+  }).then(() => {
+    modalDetalhes.style.display = "none";
+  });
+});
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatórios - Sistema de Vendas</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <h2>📊 Relatórios</h2>
+    <div class="user-info">
+      <span id="nomeUsuario">Carregando...</span>
+      <button id="btnSair">Sair</button>
+    </div>
+  </header>
+
+  <div class="relatorios-container">
+    <a href="dashboard.html" class="btn-voltar">← Voltar ao Kanban</a>
+
+    <div class="cards-resumo">
+      <div class="card-resumo">
+        <h3 id="totalLeads">0</h3>
+        <p>Total de Leads</p>
+      </div>
+      <div class="card-resumo">
+        <h3 id="totalAgendamentos">0</h3>
+        <p>Agendamentos</p>
+      </div>
+      <div class="card-resumo">
+        <h3 id="totalNoShow">0</h3>
+        <p>No-show</p>
+      </div>
+      <div class="card-resumo">
+        <h3 id="totalGanhos">0</h3>
+        <p>Contratos Ganhos</p>
+      </div>
+      <div class="card-resumo">
+        <h3 id="taxaConversao">0%</h3>
+        <p>Taxa de Conversão</p>
+      </div>
+      <div class="card-resumo">
+        <h3 id="valorTotalVendas">R$ 0</h3>
+        <p>Valor Total em Vendas</p>
+      </div>
+    </div>
+
+    <div class="graficos-container">
+      <div class="grafico-box">
+        <canvas id="graficoStatus"></canvas>
+      </div>
+      <div class="grafico-box">
+        <canvas id="graficoOrigem"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/relatorios.js"></script>
+</body>
+</html>
+// relatorios.js
+
+import { auth, db } from "./firebase-config.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const ADMIN_EMAILS = ["economiza360@gmail.com", "geovanijordaomacedo@gmail.com"];
+const BACKOFFICE_EMAILS = ["economiza360@gmail.com", "geovanijordaomacedo@gmail.com"];
+
+let usuarioAtual = null;
+let ehAdmin = false;
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.href = "index.html";
+  } else {
+    usuarioAtual = user;
+    ehAdmin = ADMIN_EMAILS.includes(user.email);
+    document.getElementById("nomeUsuario").textContent = user.email;
+    carregarRelatorios();
+  }
+});
+
+document.getElementById("btnSair").addEventListener("click", () => {
+  signOut(auth).then(() => window.location.href = "index.html");
+});
+
+function carregarRelatorios() {
+  onValue(ref(db, "leads"), (snapshot) => {
+    const dados = snapshot.val();
+    if (!dados) return;
+
+    const leads = Object.values(dados).filter(lead => {
+      return ehAdmin
+        || lead.responsavelEmail === usuarioAtual.email
+        || lead.backofficeEmail === usuarioAtual.email;
+    });
+
+    const totalLeads = leads.length;
+    const totalAgendamentos = leads.filter(l => l.agendamento).length;
+    const totalNoShow = leads.filter(l => l.status === "no-show").length;
+    const totalGanhos = leads.filter(l => ["contrato-ganho", "suporte", "distribuido"].includes(l.status)).length;
+    const taxaConversao = totalLeads > 0 ? ((totalGanhos / totalLeads) * 100).toFixed(1) : 0;
+    const valorTotalVendas = leads.reduce((soma, l) => {
+      if (l.venda && l.venda.valor) return soma + parseFloat(l.venda.valor);
+      return soma;
+    }, 0);
+
+    document.getElementById("totalLeads").textContent = totalLeads;
+    document.getElementById("totalAgendamentos").textContent = totalAgendamentos;
+    document.getElementById("totalNoShow").textContent = totalNoShow;
+    document.getElementById("totalGanhos").textContent = totalGanhos;
+    document.getElementById("taxaConversao").textContent = taxaConversao + "%";
+    document.getElementById("valorTotalVendas").textContent = "R$ " + valorTotalVendas.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+
+    montarGraficoStatus(leads);
+    montarGraficoOrigem(leads);
+  });
+}
+
+let graficoStatusChart = null;
+let graficoOrigemChart = null;
+
+function montarGraficoStatus(leads) {
+  const statusMap = {};
+  leads.forEach(l => {
+    statusMap[l.status] = (statusMap[l.status] || 0) + 1;
+  });
+
+  const ctx = document.getElementById("graficoStatus").getContext("2d");
+  if (graficoStatusChart) graficoStatusChart.destroy();
+
+  graficoStatusChart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: Object.keys(statusMap),
+      datasets: [{
+        label: "Leads por Status",
+        data: Object.values(statusMap),
+        backgroundColor: "#1e3c72"
+      }]
+    },
+    options: {
+      plugins: { title: { display: true, text: "Leads por Etapa do Pipeline" } }
+    }
+  });
+}
+
+function montarGraficoOrigem(leads) {
+  const origemMap = {};
+  leads.forEach(l => {
+    const origem = l.origem || "não informado";
+    origemMap[origem] = (origemMap[origem] || 0) + 1;
+  });
+
+  const ctx = document.getElementById("graficoOrigem").getContext("2d");
+  if (graficoOrigemChart) graficoOrigemChart.destroy();
+
+  graficoOrigemChart = new Chart(ctx, {
+    type: "pie",
+    data: {
+      labels: Object.keys(origemMap),
+      datasets: [{
+        data: Object.values(origemMap),
+        backgroundColor: ["#1e3c72", "#27ae60", "#e74c3c", "#f39c12", "#8e44ad"]
+      }]
+    },
+    options: {
+      plugins: { title: { display: true, text: "Leads por Origem" } }
+    }
+  });
+}
